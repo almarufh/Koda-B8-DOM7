@@ -4,57 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Document</title>
-    <style>
-body {
-    margin: 0px;
-    padding: 0px;
-    width: 100vh;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-}
-.search {
-
-}
-main {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-}
-main > div {
-    display: flex;
-    border: 2px solid #eee;
-    flex-direction: column;
-    border-radius: 12px;
-    overflow: hidden;
-}
-main > div > img {
-    height: 80%;
-    align-self: center;
-}
-main > div > span {
-    display: flex;
-    background-color: rgb(99, 99, 99);
-    padding: 8px 16px;
-    width: 100%;
-    justify-content: center;
-    color: white;
-    font-size: 24px;
-    height: 20%;
-}
-
-    </style>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="search">
-        <input type="text" placeholder="Cari Caracter">
-        <button type="button">Search</button>
-    </div>
+    <form class="search">
+        <input type="text" placeholder="Cari Caracter" name="filter">
+        <button type="submit">Search</button>
+    </FORM>
     <main>
-        <!-- <div>
-            <img src="https://rickandmortyapi.com/api/character/avatar/15.jpeg" alt="anto">
-            <span>Anto</span>
-        </div>
         <div>
             <img src="https://rickandmortyapi.com/api/character/avatar/15.jpeg" alt="anto">
             <span>Anto</span>
@@ -66,36 +23,63 @@ main > div > span {
         <div>
             <img src="https://rickandmortyapi.com/api/character/avatar/15.jpeg" alt="anto">
             <span>Anto</span>
-        </div> -->
+        </div>
+        <div>
+            <img src="https://rickandmortyapi.com/api/character/avatar/15.jpeg" alt="anto">
+            <span>Anto</span>
+        </div>
     </main>
     <script>
         const container = document.querySelector("main");
-
         const url = "https://rickandmortyapi.com/api/character"
-        async function getData() {
-            const req = await fetch(url)
-            const response = await req.json()
+
+        let allCaracters = []
+        async function request () { 
             try {
-                response.results.forEach(data => {
-                    const nama = data.name
-                    const gambar =data.image
-                    const card = document.createElement("div");
-                    const image = document.createElement("img");
-                    const name = document.createElement("span")
-                    image.src = gambar
-                    image.alt = nama
-                    name.textContent = nama
-
-                    card.appendChild(image)
-                    card.appendChild(name)
-
-                    container.appendChild(card)
-                });
-            } catch (err) {
-                console.log("Eror ki bosku")
+                const req = await fetch(url)
+                const response = await req.json()
+                allCaracters = response.results;
+                getData(allCaracters)
+            } catch (error) {
+                console.log(error)
             }
+            
         }
-        getData()
+
+        function getData(allData) {
+            container.innerHTML = "";
+            allData.forEach(data => {
+                const nama = data.name
+                const gambar =data.image
+                const card = document.createElement("div");
+                const image = document.createElement("img");
+                const name = document.createElement("span")
+                image.src = gambar
+                image.alt = nama
+                name.textContent = nama
+                
+                card.appendChild(image)
+                card.appendChild(name)
+                
+                container.appendChild(card)
+            });
+        }
+
+        function filterData (search, allData) {
+            const filtered = allData.filter((input) => 
+                input.name.toLowerCase().includes(search.toLowerCase())
+            )
+            getData(filtered)
+        }
+
+        request()
+        const form = document.querySelector(".search")
+        form.addEventListener("submit", (e) => {
+            e.preventDefault()
+            const searchInput = new FormData(e.target)
+            const filterSearch = searchInput.get("filter")
+            filterData(filterSearch, allCaracters)
+        })
     </script>
 </body>
 </html>
